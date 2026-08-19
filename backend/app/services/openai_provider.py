@@ -32,5 +32,6 @@ def generate_code_review(diff_text: str) -> dict:
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": diff_text},
         ],
+        timeout=60,
     )
     return json.loads(response.choices[0].message.content)

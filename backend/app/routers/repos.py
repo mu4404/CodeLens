@@ -107,7 +107,7 @@ async def disconnect_repo(body: dict, user: dict = Depends(get_current_user)):
             await client.delete(
                 f"https://api.github.com/repos/{repo_full_name}/hooks/{repo.webhook_id}",
                 headers={
-                    "Authorization": f"Bearer {settings.github_bot_token}",
+                    "Authorization": f"Bearer {user['access_token']}",
                     "Accept": "application/vnd.github+json",
                 },
             )
