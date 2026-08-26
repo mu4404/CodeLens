@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException
+from typing import Annotated, Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select, func
 
 from app.core.database import async_session
@@ -7,11 +9,28 @@ from app.models import Review, ReviewIssue
 
 router = APIRouter()
 
+VALID_SEVERITIES = {"critical", "warning", "info"}
 
-@router.get("/reviews")
-async def list_reviews(user: dict = Depends(get_current_user)):
+CurrentUser = Annotated[dict, Depends(get_current_user)]
+SeverityQuery = Annotated[Optional[str], Query(description="심각도 필터 (critical / warning / info)")]
+RepoQuery = Annotated[Optional[str], Query(description="저장소 필터 (full_name)")]
+
+
+@router.get("/reviews", responses={422: {"description": "잘못된 쿼리 파라미터"}})
+async def list_reviews(
+    user: CurrentUser,
+    severity: SeverityQuery = None,
+    repo: RepoQuery = None,
+):
+    if severity is not None and severity not in VALID_SEVERITIES:
+        raise HTTPException(status_code=422, detail=f"severity는 {VALID_SEVERITIES} 중 하나여야 합니다.")
+
     async with async_session() as session:
-        result = await session.execute(select(Review).order_by(Review.created_at.desc()))
+        query = select(Review).order_by(Review.created_at.desc())
+        if repo is not None:
+            query = query.where(Review.repo_full_name == repo)
+
+        result = await session.execute(query)
         reviews = result.scalars().all()
 
         count_result = await session.execute(
@@ -19,9 +38,10 @@ async def list_reviews(user: dict = Depends(get_current_user)):
             .group_by(ReviewIssue.review_id, ReviewIssue.severity)
         )
         counts: dict[int, dict[str, int]] = {}
-        for review_id, severity, count in count_result.all():
-            counts.setdefault(review_id, {})[severity] = count
-        return [
+        for review_id, sev, count in count_result.all():
+            counts.setdefault(review_id, {})[sev] = count
+
+        rows = [
             {
                 "id": r.id,
                 "repo_full_name": r.repo_full_name,
@@ -37,9 +57,14 @@ async def list_reviews(user: dict = Depends(get_current_user)):
             for r in reviews
         ]
 
+        if severity is not None:
+            rows = [r for r in rows if counts.get(r["id"], {}).get(severity, 0) > 0]
+
+        return rows
+
 
 @router.get("/reviews/{review_id}")
-async def get_review(review_id: int, user: dict = Depends(get_current_user)):
+async def get_review(review_id: int, user: CurrentUser):
     async with async_session() as session:
         review = await session.get(Review, review_id)
         if review is None:
