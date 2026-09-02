@@ -13,7 +13,12 @@ interface Repo {
   connected: boolean;
 }
 
-export default function RepoList({ initialRepos }: { initialRepos: Repo[] }) {
+function getButtonLabel(isLoading: boolean, connected: boolean): string {
+  if (isLoading) return "…";
+  return connected ? "연동됨" : "연동하기";
+}
+
+export default function RepoList({ initialRepos }: Readonly<{ initialRepos: Repo[] }>) {
   const [repos, setRepos] = useState(initialRepos);
   const [loading, setLoading] = useState<string | null>(null);
 
@@ -42,46 +47,42 @@ export default function RepoList({ initialRepos }: { initialRepos: Repo[] }) {
   }
 
   return (
-    <div className="bg-surface border border-border rounded-2xl shadow overflow-hidden">
-      {repos.map((repo) => (
+    <div className="bg-white border border-border rounded-2xl shadow-card overflow-hidden">
+      {repos.map((repo, idx) => (
         <div
           key={repo.full_name}
-          className="flex items-center justify-between gap-4 px-5 py-4 border-b border-border"
+          className={`flex items-center justify-between gap-4 px-5 py-4 ${
+            idx < repos.length - 1 ? "border-b border-border" : ""
+          }`}
         >
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-[14.5px] font-semibold">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 mb-0.5">
+              <span className="text-[14.5px] font-semibold tracking-[-0.01em]">
                 <span className="text-muted font-normal">{repo.owner}/</span>
                 {repo.name}
               </span>
-              <span className="text-xs font-semibold text-muted border border-border rounded-full px-2 py-0.5">
+              <span className="text-[11px] font-semibold text-muted-2 border border-border rounded-full px-2 py-0.5 bg-surface-2">
                 {repo.private ? "Private" : "Public"}
               </span>
             </div>
             {repo.description && (
-              <div className="text-sm text-muted truncate">
-                {repo.description}
-              </div>
+              <p className="text-[13px] text-muted truncate">{repo.description}</p>
             )}
-            <div className="text-xs text-muted-2 mt-0.5">
+            <p className="text-[11.5px] text-muted-2 mt-0.5">
               {repo.language ?? "Unknown"} ·{" "}
               {new Date(repo.updated_at).toLocaleDateString("ko-KR")} 업데이트
-            </div>
+            </p>
           </div>
           <button
             onClick={() => toggle(repo)}
             disabled={loading === repo.full_name}
-            className={`shrink-0 px-4 py-1.5 rounded-lg text-sm font-semibold border transition-colors ${
+            className={`shrink-0 px-4 py-1.5 rounded-full text-[13px] font-semibold border active:scale-[0.96] transition-all duration-100 ease-ios disabled:opacity-50 disabled:cursor-not-allowed ${
               repo.connected
-                ? "bg-accent-soft text-accent border-accent-border"
-                : "bg-surface text-foreground border-border hover:bg-surface-2"
+                ? "bg-accent-soft text-accent border-accent-border hover:bg-accent/10"
+                : "bg-white text-foreground border-border hover:bg-surface-2"
             }`}
           >
-            {loading === repo.full_name
-              ? "…"
-              : repo.connected
-                ? "연동됨"
-                : "연동하기"}
+            {getButtonLabel(loading === repo.full_name, repo.connected)}
           </button>
         </div>
       ))}

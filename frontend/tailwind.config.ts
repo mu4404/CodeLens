@@ -9,18 +9,36 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        mono: ["var(--font-mono)", "monospace"],
+        sans: [
+          "-apple-system",
+          "BlinkMacSystemFont",
+          '"Helvetica Neue"',
+          "Arial",
+          "sans-serif",
+        ],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
       colors: {
         background: "var(--background)",
         foreground: "var(--foreground)",
-        accent: { DEFAULT: "#1f8a5b", soft: "#e8f4ed", border: "#bfe1cd" },
-        crit: { DEFAULT: "#d23a40", soft: "#fcebec", border: "#f1c7c9" },
-        warn: { DEFAULT: "#bd7a0a", soft: "#fbf1da", border: "#ecd6a1" },
-        info: { DEFAULT: "#2f6fd6", soft: "#e9f1fd", border: "#c4d9f6" },
-        muted: { DEFAULT: "#697079", 2: "#a2a9b2" },
-        surface: { DEFAULT: "#ffffff", 2: "#f1f3f5" },
-        border: "#e5e7eb",
+        accent: { DEFAULT: "#1f8a5b", soft: "#e6f4ed", border: "#b8dfc9" },
+        crit: { DEFAULT: "#c0282d", soft: "#fef2f2", border: "#fecaca" },
+        warn: { DEFAULT: "#b45309", soft: "#fffbeb", border: "#fde68a" },
+        info: { DEFAULT: "#1d4ed8", soft: "#eff6ff", border: "#bfdbfe" },
+        muted: { DEFAULT: "#6e6e73", 2: "#86868b" },
+        surface: { DEFAULT: "#ffffff", 2: "#f5f5f7" },
+        border: "#d2d2d7",
+      },
+      transitionTimingFunction: {
+        ios: "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+        snap: "cubic-bezier(0.16, 1, 0.3, 1)",
+      },
+      boxShadow: {
+        card: "0 1px 4px rgb(0 0 0 / 0.06), 0 0 0 1px rgb(0 0 0 / 0.06)",
+        "card-hover":
+          "0 8px 32px rgb(0 0 0 / 0.10), 0 0 0 1px rgb(0 0 0 / 0.06)",
+        float:
+          "0 20px 60px rgb(0 0 0 / 0.15), 0 0 0 1px rgb(0 0 0 / 0.06)",
       },
     },
   },

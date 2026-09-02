@@ -14,7 +14,7 @@ function CopyButton({ text }: Readonly<{ text: string }>) {
   return (
     <button
       onClick={handleCopy}
-      className="absolute top-2 right-2 px-2 py-0.5 text-[11px] font-mono rounded border border-border bg-surface text-muted hover:text-foreground transition-colors"
+      className="absolute top-2.5 right-2.5 px-2 py-0.5 text-[11px] font-mono rounded-md border border-border bg-white text-muted hover:text-foreground active:scale-[0.93] transition-all duration-75 ease-ios"
     >
       {copied ? "✓ 복사됨" : "복사"}
     </button>
@@ -44,7 +44,7 @@ const severityLabels: Record<string, string> = {
   info: "Info",
 };
 
-export default function IssueFilter({ issues }: { issues: ReviewIssue[] }) {
+export default function IssueFilter({ issues }: Readonly<{ issues: ReviewIssue[] }>) {
   const [filter, setFilter] = useState<Filter>("all");
 
   const counts = {
@@ -99,8 +99,10 @@ export default function IssueFilter({ issues }: { issues: ReviewIssue[] }) {
           <button
             key={chip.key}
             onClick={() => setFilter(chip.key)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition-opacity ${chip.style} ${
-              filter === chip.key ? "opacity-100 ring-2 ring-offset-1 ring-current" : "opacity-60 hover:opacity-90"
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition-all duration-100 ease-ios active:scale-[0.95] ${chip.style} ${
+              filter === chip.key
+                ? "opacity-100 ring-2 ring-offset-1 ring-current"
+                : "opacity-55 hover:opacity-90"
             }`}
           >
             {chip.label}
@@ -118,29 +120,30 @@ export default function IssueFilter({ issues }: { issues: ReviewIssue[] }) {
         Array.from(issuesByFile.entries()).map(([file, fileIssues]) => (
           <div
             key={file}
-            className="bg-surface border border-border rounded-2xl shadow mb-5 overflow-hidden"
+            className="bg-white border border-border rounded-2xl shadow-card mb-4 overflow-hidden"
           >
-            <div className="px-5 py-3 bg-surface-2 border-b border-border font-mono text-sm font-semibold">
+            {/* 파일명 헤더 */}
+            <div className="px-5 py-2.5 bg-surface-2 border-b border-border font-mono text-[12.5px] font-semibold text-muted">
               {file}
             </div>
-            <div className="px-5">
+
+            <div className="divide-y divide-border">
               {fileIssues.map((issue) => (
-                <div
-                  key={issue.id}
-                  className="py-4 border-t border-border first:border-t-0"
-                >
-                  <span
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold border ${severityStyles[issue.severity]}`}
-                  >
-                    {severityLabels[issue.severity]}
-                  </span>
-                  <div className="text-[14.5px] font-semibold mt-2 mb-1">
-                    {issue.title}
+                <div key={issue.id} className="px-5 py-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span
+                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border ${severityStyles[issue.severity]}`}
+                    >
+                      {severityLabels[issue.severity]}
+                    </span>
+                    <span className="text-[14px] font-semibold tracking-[-0.01em]">
+                      {issue.title}
+                    </span>
                   </div>
-                  <div className="text-[13.5px] text-muted mb-2">
+                  <p className="text-[13.5px] text-muted leading-relaxed mb-3">
                     {issue.description}
-                  </div>
-                  <div className="relative font-mono text-xs bg-surface-2 border border-border rounded-lg p-3 whitespace-pre-wrap">
+                  </p>
+                  <div className="relative font-mono text-[12px] bg-surface-2 border border-border rounded-xl p-4 pr-16 whitespace-pre-wrap leading-relaxed text-foreground">
                     <CopyButton text={issue.suggestion} />
                     {issue.suggestion}
                   </div>

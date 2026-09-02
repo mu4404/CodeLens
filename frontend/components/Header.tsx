@@ -5,7 +5,7 @@ import LogoutButton from "./LogoutButton";
 function getLogin(token: string): string | null {
   try {
     const payload = JSON.parse(
-      atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")),
+      atob(token.split(".")[1].replaceAll("-", "+").replaceAll("_", "/")),
     );
     return payload.login ?? null;
   } catch {
@@ -20,26 +20,29 @@ export default function Header() {
   const login = getLogin(token);
 
   return (
-    <header className="sticky top-0 z-20 flex items-center gap-6 px-6 py-3 bg-[#15181d] border-b border-white/[0.07]">
-      <Link href="/dashboard" className="flex items-center gap-2">
-        <div className="w-6 h-6 rounded-lg bg-accent flex items-center justify-center">
+    <header className="sticky top-0 z-20 flex items-center gap-6 px-6 py-3 bg-white/85 backdrop-blur-xl backdrop-saturate-150 border-b border-black/[0.08]">
+      <Link
+        href="/dashboard"
+        className="flex items-center gap-2 active:opacity-60 transition-opacity duration-75"
+      >
+        <div className="w-6 h-6 rounded-[7px] bg-accent flex items-center justify-center">
           <div className="w-2.5 h-2.5 rounded-full border-[2.5px] border-white" />
         </div>
-        <span className="font-mono text-[15px] font-semibold text-white tracking-tight">
+        <span className="font-mono text-[15px] font-semibold tracking-tight text-foreground">
           CodeLens
         </span>
       </Link>
 
-      <nav className="flex gap-1">
+      <nav className="flex gap-0.5">
         <Link
           href="/dashboard"
-          className="px-3 py-1.5 rounded-lg text-sm font-medium text-white/60 hover:text-white hover:bg-white/10 transition-colors"
+          className="px-3 py-1.5 rounded-lg text-[13px] font-medium text-muted hover:text-foreground hover:bg-black/[0.05] active:bg-black/[0.08] transition-all duration-100 ease-ios"
         >
           리뷰 대시보드
         </Link>
         <Link
           href="/repos"
-          className="px-3 py-1.5 rounded-lg text-sm font-medium text-white/60 hover:text-white hover:bg-white/10 transition-colors"
+          className="px-3 py-1.5 rounded-lg text-[13px] font-medium text-muted hover:text-foreground hover:bg-black/[0.05] active:bg-black/[0.08] transition-all duration-100 ease-ios"
         >
           저장소 연동
         </Link>
@@ -48,7 +51,7 @@ export default function Header() {
       <div className="flex-1" />
 
       {login && (
-        <span className="text-sm text-white/50 font-mono">{login}</span>
+        <span className="text-[13px] text-muted font-mono">{login}</span>
       )}
       <LogoutButton />
     </header>
